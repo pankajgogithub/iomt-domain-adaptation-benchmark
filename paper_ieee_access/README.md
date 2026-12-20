@@ -8,8 +8,9 @@ This folder contains the current 11-page IEEEtran manuscript draft for:
 
 ## Main files
 
-- `manuscript_ieee_access.tex` — complete sectioned manuscript.
-- `manuscript_ieee_access.pdf` — compiled 10-page PDF.
+- `manuscript_ieee_access.tex` and `manuscript_ieee_access.pdf` — local author
+  copies of the manuscript source and compiled PDF; these are not published
+  in the GitHub repository.
 - `figures/*.tex` — reproducible TikZ/PGFPlots pipeline, curves, baselines, paired gain, and metric graphs.
 - `*_summary.csv` and `*_macro_f1.csv` — numerical inputs used by the tables and graphs.
 - `generate_paper_assets.py` — deterministic asset regeneration script.

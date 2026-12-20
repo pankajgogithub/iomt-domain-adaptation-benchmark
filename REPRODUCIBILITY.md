@@ -12,8 +12,9 @@ for the IoMT cross-domain benchmark.
 - `configs/` and `requirements.txt` — configuration and dependency ranges.
 - `results/` — the verified forward matrix, reverse-direction check, and
   archived v2 calibration artifacts used by the manuscript.
-- `paper_ieee_access/` — LaTeX source, bibliography, figures, CSV inputs, and
-  the checked PDF.
+- `paper_ieee_access/` — bibliography, figures, CSV inputs, and manuscript
+  audit files. The manuscript PDF and LaTeX source are intentionally kept
+  locally by the author and are not published in this repository.
 - `data/README.md` and `data/source_registry.json` — dataset provenance and
   expected local data layout.
 
