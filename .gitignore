@@ -35,3 +35,6 @@ results/*
 *.toc
 *.out
 *.bak
+
+# Keep compiled manuscript PDFs local; publish LaTeX source instead
+paper_ieee_access/manuscript_ieee_access.pdf
