@@ -62,6 +62,8 @@ def metrics(y_true, y_pred, y_prob=None) -> dict:
         try:
             y_prob = np.asarray(y_prob)
             if y_prob.ndim == 2 and y_prob.shape[1] == 2:
+                # Historical output key: this is Average Precision (AP), not
+                # trapezoidal PR-AUC. Existing artifacts retain the key name.
                 result["pr_auc"] = float(average_precision_score(y_true, y_prob[:, 1]))
             elif y_prob.ndim == 2 and y_prob.shape[1] > 2:
                 classes = np.arange(y_prob.shape[1])

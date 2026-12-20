@@ -17,6 +17,8 @@ for the IoMT cross-domain benchmark.
   locally by the author and are not published in this repository.
 - `data/README.md` and `data/source_registry.json` — dataset provenance and
   expected local data layout.
+- `METRIC_DEFINITIONS.md` — exact meaning of the historical `pr_auc` field and
+  its interpretation boundary.
 
 ## Dataset policy
 

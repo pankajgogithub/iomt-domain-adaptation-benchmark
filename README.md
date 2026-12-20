@@ -59,6 +59,13 @@ within each source file; SMOTE is applied only to the training fold. The
 metadata records these limitations so they are not reported as packet-level
 evidence.
 
+## Metric definition
+
+The historical `pr_auc` output column is computed with scikit-learn's
+`average_precision_score` and should be interpreted as Average Precision (AP),
+not trapezoidal PR-AUC. See [`METRIC_DEFINITIONS.md`](METRIC_DEFINITIONS.md)
+for the class-prevalence baseline and interpretation limits.
+
 ## Cross-domain baseline iteration
 
 The source-only cross-domain result is retained as a negative-control baseline
