@@ -1,0 +1,264 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Label-Budget-Aware Cross-Domain IoMT Intrusion Detection: A Reproducible Evaluation}
+
+\author{Pankaj Pandey\\
+Manipal University Jaipur, India\\
+\thanks{The affiliation and author metadata should be confirmed before submission.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cross-domain deployment is difficult for Internet of Medical Things (IoMT) intrusion detectors because traffic collected in a general IoT environment does not share the same feature distributions as traffic collected from medical devices. This paper presents a reproducible label-budget evaluation of a drift-routed adaptation design for transfer from UIA-IOT-IDS v2 to CICIoMT2024. The study uses binary benign-versus-attack labels, 44 harmonized flow attributes, source-only min--max scaling, non-overlapping within-file flow-row windows, and ten random seeds. Two implementations are kept separate: a classical residual random-forest adapter (\texttt{drift\_ccra}) and a neural adapter (\texttt{drift\_ccra\_v2}). In the classical forward matrix, \texttt{drift\_ccra} obtains macro-$F_1$ values of 0.9499 and 0.9589 at 1\% and 5\% target calibration, versus 0.9442 and 0.9539 for random forest; the paired gains are significant at both budgets ($p=0.001953$). In a new compute-matched 40-epoch neural benchmark, v2 is best at 1\% (0.9014), exceeding MMD, DANN, and CDAN, but is not best at 5\%, where CDAN reaches 0.9137 versus 0.9074 for v2. Reverse classical transfer removes the statistically significant advantage. The evidence supports a label-budget- and direction-sensitive adaptation effect, not universal superiority or deployment readiness.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Internet of Medical Things, intrusion detection, domain adaptation, dataset shift, target-label budget, feature routing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+IoMT networks connect medical devices, gateways, and monitoring services whose security failures can affect both data confidentiality and clinical operations. Intrusion detection models are commonly trained on tabular network-flow records, yet a model trained on one capture environment may encounter a different protocol mix, device population, and attack prevalence after deployment. This cross-domain shift is particularly important when target labels are expensive and must be acquired selectively.
+
+Marginal alignment methods such as domain-adversarial training and maximum mean discrepancy can reduce distributional discrepancy, but global alignment can be harmful when class-conditional structure differs across domains \cite{ganin2016,long2015}. Conditional adversarial alignment addresses part of this problem by conditioning domain discrimination on feature--prediction interactions \cite{long2018}; semi-supervised adaptation further uses a small labeled target set \cite{saito2019}. These established mechanisms motivate, but do not by themselves establish, a new method for IoMT traffic.
+
+This paper evaluates a label-budget-aware design called DRIFT-CCRA in one fixed cross-domain contract. The contribution is deliberately stated as an empirical systems contribution rather than a claim of firstness: a drift-routed residual adaptation design is evaluated with untouched target testing, explicit target-label budgets, repeated seeds, and paired statistical comparisons. The paper makes three distinctions that are essential for reproducibility:
+\begin{enumerate}
+  \item \texttt{drift\_ccra} is the classical residual random-forest adapter from the six-method matrix.
+  \item \texttt{drift\_ccra\_v2} is a separate neural architecture with a variance-ratio router, residual MLP, conditional domain discriminator, entropy gate, and target anchor loss.
+  \item The ten-seed v2 summary combines the archived checkpoint records for seeds 42--43 with the resume CSV for seeds 44--51 after removing byte-identical duplicate checkpoint records.
+  \item A separate 80-row, 40-epoch benchmark compares v2 with MMD, DANN, and CDAN under identical seeds, budgets, source caps, and scaling; this matched run uses a mini-batched target-anchor implementation and is not merged with the archived v2 curve.
+\end{enumerate}
+
+\section{Related Work}
+Domain-adversarial neural networks use a gradient-reversal layer to learn source-task features that are difficult to distinguish by domain \cite{ganin2016}. Deep Adaptation Networks minimize a discrepancy between source and target embeddings using kernel mean matching \cite{long2015}. Residual Transfer Networks place residual adaptation at the classifier level \cite{long2016}, while Domain Separation Networks decompose representations into shared and private components \cite{bousmalis2016}. Conditional Adversarial Domain Adaptation uses a multilinear feature--prediction map to represent multimodal class structure \cite{long2018}. Minimax Entropy provides a semi-supervised target-domain formulation that uses labeled target examples \cite{saito2019}.
+
+The present work does not treat any one of these mechanisms as novel. Its testable systems hypothesis is that routing high-shift attributes through a residual pathway while retaining a stable pathway can improve low-budget transfer when combined with conditional alignment, confidence gating, and a labeled target anchor. The matched benchmark tests the end-to-end design against neural alignment baselines; it does not identify which component causes an observed gain. Component-level causal claims are reserved for future ablations.
+
+\section{Method}
+\subsection{Two Implementations}
+The classical implementation, \texttt{drift\_ccra}, uses a source-feature random-forest path and a target-calibration residual correction. It is reported only in the six-method matrix and is not treated as the same model as the neural implementation. The neural implementation, \texttt{drift\_ccra\_v2}, is implemented by \texttt{DriftCCRANeuralClassifier}.
+
+\subsection{Neural Architecture}
+Let $x\in\mathbb{R}^{44}$ denote a harmonized flow-row feature vector. For each attribute $j$, the router computes
+\begin{equation}
+ R_v(j)=\frac{|\mu_S(j)-\mu_T(j)|}{\sigma_S(j)+\sigma_T(j)+\epsilon}.
+\end{equation}
+Attributes satisfying $R_v(j)\leq\tau$ are sent to the stable pathway and the remaining attributes to the drifting pathway. The implementation uses $\tau=0.35$ and records 31 stable and 13 drifting features in the evaluated runs.
+
+The drifting pathway applies a residual multilayer perceptron:
+\begin{equation}
+ x_d' = x_d + \alpha\Phi_\theta(x_d),
+\end{equation}
+where $\alpha$ is the residual-strength parameter. Stable and corrected drifting representations are encoded and fused into $f$. The classifier produces $g=\operatorname{softmax}(Wf+b)$. For domain discrimination, the implementation forms the outer-product feature representation
+\begin{equation}
+ h_{\mathrm{cond}}=f_s\otimes g,
+\end{equation}
+where $f_s$ is the 64-dimensional stable latent representation. A gradient-reversal layer trains a binary domain discriminator.
+
+For target examples, normalized entropy is
+\begin{equation}
+ H(g)=-\frac{1}{\log C}\sum_{c=1}^{C} g_c\log(g_c),
+\end{equation}
+and the target-side adversarial loss uses the hard mask $\mathbb{1}(H(g)<\gamma)$. The implementation has an explicit fallback to the unmasked target loss when a batch contains no confident target examples; therefore the gate should be described as hard-gated with an empty-gate fallback, not as a universally applied indicator.
+
+With $\mathcal{L}_S$ denoting source classification loss, $\mathcal{L}_A$ target-anchor cross entropy, $\mathcal{L}_D$ the domain loss, and $\mathcal{L}_R$ residual regularization, training minimizes
+\begin{equation}
+ \mathcal{L}=\mathcal{L}_S+\lambda_A\mathcal{L}_A+\lambda_D\mathcal{L}_D+\lambda_R\mathcal{L}_R.
+\end{equation}
+At a zero target-label fraction, $\mathcal{L}_A$ is absent; at nonzero fractions, it uses only the labeled target calibration subset.
+
+For the compute-matched neural benchmark, the target anchor is cycled in mini-batches during adaptation rather than materializing the entire calibration set in every optimization step. This implementation change prevents the 5\% calibration budget from dominating a step by tensor size. The archived full-anchor v2 curve is retained as a separate label-budget diagnostic and is not used as the matched-baseline comparison.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_pipeline.tex}
+\caption{Neural \texttt{drift\_ccra\_v2} dataflow; the classical adapter is separate.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Datasets and Experimental Protocol}
+The source domain is UIA-IOT-IDS v2 and the target domain is CICIoMT2024. The current cross-domain split maps labels to two classes: benign and attack. The harmonized schema contains 44 shared attributes. The data loader uses non-overlapping windows of ten flow rows within each file with mean aggregation. These are flow-row windows, not reconstructed packet windows. Source training is capped at 10,000 rows per class, scaling is fitted on source training data using source min--max parameters, and target-test rows are not used for routing, calibration, thresholding, or model selection.
+
+\begin{table}[t]
+\caption{Experimental contract used by the verified result files.}
+\label{tab:protocol}
+\centering
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Transfer direction & UIA-IOT-IDS v2 $\rightarrow$ CICIoMT2024\\
+Task & Binary benign/attack\\
+Shared features & 44\\
+Windowing & 10 flow rows, stride 10, mean aggregation\\
+Scaling & Source-training min--max\\
+Source cap & 10,000 rows per class\\
+Seeds & 42--51\\
+Target budgets & 1\%, 5\% (matched); 0--5\% (archived curve)\\
+Target test & Untouched\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The classical matrix contains six models, two nonzero target-label budgets (1\% and 5\%), and ten seeds. The compute-matched neural benchmark contains MMD, DANN, CDAN, and v2, with 80 rows (four models, two budgets, ten seeds), 40 adaptation epochs, and the mini-batched anchor implementation described above. The archived v2 label-budget curve contains four budgets and ten seeds; its checkpoint and resume artifacts are consolidated by the seed--fraction key, with calibration rows of 0, 560, 5,614, and 28,076 for 0\%, 0.1\%, 1\%, and 5\%, respectively. These two v2 result packages are reported separately because their anchor-step implementations differ.
+
+\section{Results}
+\subsection{Classical Six-Method Matrix}
+Table~\ref{tab:matrix} reports the verified macro-$F_1$ matrix with ten-seed bootstrap confidence intervals from the experiment output. DRIFT-CCRA is higher than random forest at both budgets, but the difference is small in absolute terms and should not be interpreted as universal superiority.
+
+\begin{table*}[t]
+\caption{Target-test macro-$F_1$ in the six-method matrix. Values are ten-seed means with the 95\% intervals recorded in \texttt{results\_summary.csv}.}
+\label{tab:matrix}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Model & 1\% target labels & 5\% target labels\\
+\midrule
+Random forest & 0.9442 [0.9423, 0.9461] & 0.9539 [0.9525, 0.9553]\\
+CORAL--RF & 0.9436 [0.9411, 0.9458] & 0.9517 [0.9507, 0.9528]\\
+MMD & 0.8968 [0.8949, 0.8986] & 0.8990 [0.8981, 0.8998]\\
+DANN & 0.8862 [0.8771, 0.8936] & 0.8922 [0.8856, 0.8980]\\
+CDAN & 0.8951 [0.8923, 0.8978] & 0.8955 [0.8910, 0.8994]\\
+\texttt{drift\_ccra} & \textbf{0.9499} [0.9474, 0.9528] & \textbf{0.9589} [0.9577, 0.9602]\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The paired macro-$F_1$ difference between \texttt{drift\_ccra} and random forest is +0.0056746 at 1\% and +0.0050503 at 5\%. All ten paired seeds favor \texttt{drift\_ccra}; the exact Wilcoxon signed-rank $p$-value is 0.001953125 at both budgets. These results support a reproducible advantage for the classical adapter under this particular contract. They do not establish that the method improves balanced accuracy or all possible metrics in every setting.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_baselines.tex}
+\caption{Macro-$F_1$ in the six-method matrix. The neural baseline entries are exploratory five-epoch results and are not compute-matched to the 40-epoch v2 run.}
+\label{fig:baselines}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_paired_gain.tex}
+\caption{Mean paired macro-$F_1$ gain of classical \texttt{drift\_ccra} over random forest. Confidence intervals are reported numerically in the text and the paired output file.}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Compute-Matched Neural Benchmark}
+Table~\ref{tab:matched} is the completed 40-epoch neural comparison. It is the primary neural head-to-head result because all four methods use the same source cap, scaling, seeds, target budgets, and epoch count. At 1\% target labels, v2 has the largest mean macro-$F_1$ (0.9014); its paired difference from MMD is +0.00203 ($p=0.019531$), from DANN is +0.00741 ($p=0.001953$), and from CDAN is +0.00892 ($p=0.001953$). At 5\%, CDAN has the largest mean (0.9137), while v2 obtains 0.9074. The v2--CDAN and v2--MMD differences at 5\% are not statistically significant ($p=0.556641$ and $p=0.375000$, respectively). Thus, the matched evidence supports a low-budget advantage at 1\%, but not a monotonic or universal advantage as more target labels are supplied.
+
+\begin{table*}[t]
+\caption{Compute-matched neural target-test macro-$F_1$. Values are ten-seed means with the 95\% normal-approximation intervals recorded in the completed 40-epoch run.}
+\label{tab:matched}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Model & 1\% target labels & 5\% target labels\\
+\midrule
+MMD & 0.8993 [0.8981, 0.9005] & 0.8848 [0.8592, 0.9069]\\
+DANN & 0.8940 [0.8910, 0.8967] & 0.9095 [0.9045, 0.9184]\\
+CDAN & 0.8925 [0.8893, 0.8954] & \textbf{0.9137} [0.9007, 0.9282]\\
+\texttt{drift\_ccra\_v2} & \textbf{0.9014} [0.9002, 0.9025] & 0.9074 [0.9014, 0.9157]\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_matched_neural.tex}
+\caption{Completed compute-matched neural benchmark. v2 leads at 1\% target calibration; CDAN leads at 5\%.}
+\label{fig:matched}
+\end{figure}
+
+\subsection{Archived Neural Label-Budget Curve}
+Table~\ref{tab:v2} reports the consolidated ten-seed neural results. For the v2 rows, the intervals are normal-approximation 95\% intervals computed from the consolidated seed values; they are provided for uncertainty description and are not a replacement for an independent replication.
+
+\begin{table*}[t]
+\caption{Archived full-anchor ten-seed \texttt{drift\_ccra\_v2} label-budget curve. Entries are mean [95\% normal-approximation interval].}
+\label{tab:v2}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Target labels & Macro-$F_1$ & Balanced accuracy & MCC & PR-AUC\\
+\midrule
+0\% & 0.3118 [0.2579,0.3657] & 0.3371 [0.2006,0.4735] & -0.1160 [-0.2149,-0.0171] & 0.9582 [0.9366,0.9798]\\
+0.1\% & 0.9282 [0.9141,0.9423] & 0.9927 [0.9917,0.9938] & 0.8655 [0.8407,0.8902] & 0.9999 [0.9998,1.0000]\\
+1\% & 0.9514 [0.9492,0.9536] & 0.9959 [0.9949,0.9970] & 0.9069 [0.9029,0.9108] & 1.0000 [1.0000,1.0000]\\
+5\% & 0.9514 [0.9505,0.9523] & 0.9970 [0.9969,0.9971] & 0.9071 [0.9055,0.9087] & 1.0000 [1.0000,1.0000]\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The archived zero-label result is poor, with macro-$F_1=0.3118$ and MCC $=-0.1160$. Therefore, the evidence does not support a claim of successful unsupervised transfer. Adding 0.1\% target calibration raises macro-$F_1$ to 0.9282. These values are useful for describing the label-budget response, but they must not be combined with Table~\ref{tab:matched}: the archived curve uses the original full-anchor implementation, whereas the matched benchmark uses the mini-batched anchor implementation. Comparisons between the archived v2 curve and the classical matrix are therefore descriptive only.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_macro_f1.tex}
+\caption{Archived full-anchor macro-$F_1$ label-budget curve. The classical matrix and random-forest curves are shown only at the two budgets evaluated in that matrix.}
+\label{fig:budget}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_v2_metrics.tex}
+\caption{Consolidated v2 macro-$F_1$, balanced accuracy, and MCC as target calibration increases. The negative zero-label MCC is visible and should not be omitted from reporting.}
+\label{fig:v2metrics}
+\end{figure}
+
+\subsection{Reverse-Direction Robustness Check}
+To test direction sensitivity, the classical matrix was rerun with CICIoMT2024 as source and UIA-IOT-IDS v2 as target, using the same ten seeds, source cap, scaling rule, and 1\%/5\% budgets. Table~\ref{tab:reverse} shows that the reverse task is easier in absolute macro-$F_1$, but the drift adapter is not significantly better than random forest: the paired gains are +0.00089 ($p=0.322266$) at 1\% and +0.00057 ($p=0.105469$) at 5\%. This check prevents the forward-direction result from being presented as direction-independent.
+
+\begin{table}[t]
+\caption{Reverse classical transfer, CICIoMT2024 $\rightarrow$ UIA-IOT-IDS v2.}
+\label{tab:reverse}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Model & 1\% & 5\%\\
+\midrule
+Random forest & 0.9944 [0.9935,0.9952] & 0.9969 [0.9964,0.9974]\\
+CORAL--RF & 0.9841 [0.9811,0.9869] & 0.9901 [0.9876,0.9927]\\
+\texttt{drift\_ccra} & 0.9953 [0.9944,0.9961] & 0.9975 [0.9970,0.9979]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The strongest empirical result is a conditional one. In the forward transfer contract, the classical residual adapter is consistently better than random forest, while the compute-matched neural v2 model is best at the 1\% budget but not at 5\%. The archived label-budget curve additionally shows that zero-label v2 is unstable and that a small target-label set can recover performance. Together, these findings support label-budget-aware adaptation as a useful experimental variable, not a claim that one architecture dominates across all budgets and directions.
+
+The findings should be read with four constraints. First, the new neural benchmark is compute-matched, but the classical matrix and neural benchmark are separate experiments and should not be interpreted as a single six-method 40-epoch comparison. Second, the reverse check uses the classical implementation only; reverse neural transfer remains untested. Third, there is no routing/residual/conditional-alignment/gate/anchor ablation, independent external test, hardware latency measurement, or expected calibration error. Fourth, the flow-row windows are not packet or hospital-session windows. The method is consequently a promising, falsifiable framework rather than a completed claim of general domain-adaptation superiority.
+
+\section{Threats to Validity and Limitations}
+The data are flow-level CSV records. The ten-row windows are within-file flow-row proxies, not packet-level temporal windows. Chronological within-file splitting reduces random mixing but does not establish robustness to a future hospital site. The target calibration set is drawn from target training rows, while the target test partition remains untouched; this is a semi-supervised adaptation protocol, not external zero-shot validation.
+
+The target-label budget is a central design variable, and the zero-label collapse means that the framework should not be marketed as label-free. The archived v2 table is a consolidated artifact assembled from an archived checkpoint and a resume run, although duplicate records were removed; the completed 80-row matched benchmark is a separate single output folder. Finally, the current code records routing and gate diagnostics, but the paper does not yet report a formal ablation of the five components. These limitations define the next experiments required before a strong novelty or deployment claim.
+
+\section{Conclusion}
+This study evaluates label-budget-aware cross-domain adaptation for binary IoMT intrusion detection from UIA-IOT-IDS v2 to CICIoMT2024. The classical \texttt{drift\_ccra} adapter exceeds random forest in macro-$F_1$ at 1\% and 5\% in the forward contract, while the compute-matched neural v2 model leads the neural baselines at 1\% but not at 5\%. Reverse classical transfer does not reproduce a statistically significant advantage. The defensible conclusion is that target-label budget and transfer direction materially affect adaptation outcomes; the current evidence does not support unsupervised success, universal superiority, or deployment readiness. Component ablations, reverse neural transfer, and independent-site testing are required for a stronger journal claim.
+
+\section*{Reproducibility Statement}
+The verified assets used for this paper are in the project folder \texttt{paper\_ieee\_iot}. The data sources, model implementation, and result folders are retained in the repository. The generated files \texttt{matched\_neural\_summary.csv}, \texttt{matched\_neural\_pairwise\_macro\_f1.csv}, \texttt{classical\_matrix\_summary.csv}, \texttt{drift\_vs\_rf\_paired\_macro\_f1.csv}, and \texttt{verified\_v2\_10seed.csv} provide the numerical audit trail for the tables and figures.
+
+\begin{thebibliography}{10}
+\bibitem{dadkhah2024} S. Dadkhah, E. C. P. Neto, R. Ferreira, R. Molokwu, S. Sadeghi, and A. A. Ghorbani, ``CICIoMT2024: A benchmark dataset for multi-protocol security assessment in IoMT,'' \emph{Internet of Things}, vol. 28, Art. no. 101351, 2024, doi: 10.1016/j.iot.2024.101351.
+\bibitem{zhang2026} S. Zhang, F. Sechi, and N. S. Noori, ``UIA-IOT-IDS dataset: Comprehensive IoT network intrusion detection and sensor-anomaly dataset, version 2,'' Mendeley Data, 2026, doi: 10.17632/h23z8f9h3y.2.
+\bibitem{ganin2016} Y. Ganin \emph{et al.}, ``Domain-adversarial training of neural networks,'' \emph{J. Mach. Learn. Res.}, vol. 17, no. 59, pp. 1--35, 2016.
+\bibitem{long2015} M. Long, Y. Cao, J. Wang, and M. I. Jordan, ``Learning transferable features with deep adaptation networks,'' in \emph{Proc. ICML}, 2015, pp. 97--105.
+\bibitem{long2016} M. Long, H. Zhu, J. Wang, and M. I. Jordan, ``Unsupervised domain adaptation with residual transfer networks,'' in \emph{Proc. NeurIPS}, 2016, pp. 136--144.
+\bibitem{bousmalis2016} K. Bousmalis \emph{et al.}, ``Domain separation networks,'' in \emph{Proc. NeurIPS}, 2016, pp. 343--351.
+\bibitem{long2018} M. Long, Z. Cao, J. Wang, and M. I. Jordan, ``Conditional adversarial domain adaptation,'' in \emph{Proc. NeurIPS}, 2018, pp. 1640--1650.
+\bibitem{saito2019} K. Saito, D. Kim, S. Sclaroff, T. Darrell, and K. Saenko, ``Semi-supervised domain adaptation via minimax entropy,'' in \emph{Proc. IEEE/CVF ICCV}, 2019, pp. 8050--8058.
+\bibitem{sohn2020} K. Sohn \emph{et al.}, ``FixMatch: Simplifying semi-supervised learning with consistency and confidence,'' in \emph{Proc. NeurIPS}, 2020, pp. 596--608.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=55mm, grid=major,
+  xlabel={Target calibration fraction (percent)}, ylabel={Macro-F1},
+  symbolic x coords={0,0.1,1,5}, xtick=data, ymin=0.2, ymax=1.0,
+  legend style={font=\scriptsize, at={(0.5,-0.25)}, anchor=north, legend columns=1},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}
+]
+\addplot+[very thick, mark=*] coordinates {
+(0,0.311781)
+(0.1,0.928212)
+(1,0.951359)
+(5,0.951415)
+}; \addlegendentry{drift\_ccra\_v2 (40 epochs)}
+\addplot+[dashed, mark=square*] coordinates {
+(1,0.949894)
+(5,0.958923)
+}; \addlegendentry{drift\_ccra (classical matrix)}
+\addplot+[dotted, mark=triangle*] coordinates {
+(1,0.944219)
+(5,0.953872)
+}; \addlegendentry{random forest}
+\end{axis}
+\end{tikzpicture}

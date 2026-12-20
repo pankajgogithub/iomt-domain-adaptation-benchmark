@@ -1,0 +1,37 @@
+# Local environments and caches
+.venv/
+.runtime_packages/
+tmp_pip/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local package wheels and vendored installations
+wheels/
+vendor/
+localpkgs/
+
+# Raw/downloaded data are not redistributed in this repository
+data/*
+!data/README.md
+!data/source_registry.json
+
+# Generated experiment outputs that are not part of the verified manuscript
+results/*
+!results/q1_iomt_full_da_matrix_cap10k_trees10_epochs5_10seeds/
+!results/q1_iomt_full_da_matrix_cap10k_trees10_epochs5_10seeds/**
+!results/q1_iomt_reverse_classical_10seeds/
+!results/q1_iomt_reverse_classical_10seeds/**
+!results/q1_iomt_drift_ccra_v2_resume_44_51/
+!results/q1_iomt_drift_ccra_v2_resume_44_51/**
+
+# Temporary/editor files
+*.log
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+*.out
+*.bak

@@ -1,0 +1,40 @@
+dataset:
+  name: WUSTL-EHMS-2020
+  path: data/raw/wustl-ehms-2020_with_attacks_categories.csv
+  binary_label: Label
+  multiclass_label: Attack Category
+  order_column: Packet_num
+  source_url: https://www.cs.wustl.edu/~jain/ehms/index.html
+
+split:
+  strategy: ordered
+  train_fraction: 0.64
+  validation_fraction: 0.16
+  test_fraction: 0.20
+  random_seeds: [42, 43, 44, 45, 46]
+
+features:
+  drop_columns:
+    - Label
+    - Attack Category
+    - Dir
+    - Flgs
+    - SrcAddr
+    - DstAddr
+    - SrcMac
+    - DstMac
+    - Packet_num
+  impute: median
+  scale: standard
+
+models:
+  random_forest:
+    n_estimators: 300
+    max_depth: null
+    class_weight: balanced
+  logistic_regression:
+    max_iter: 2000
+    class_weight: balanced
+
+outputs:
+  directory: results/wustl_baseline

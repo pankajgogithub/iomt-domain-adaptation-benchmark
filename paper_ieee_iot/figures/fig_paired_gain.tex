@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=48mm, grid=major,
+  xlabel={Target calibration fraction (percent)}, ylabel={Paired Macro-F1 difference},
+  symbolic x coords={1,5}, xtick=data, ymin=0, ymax=0.007,
+  ytick={0,0.002,0.004,0.006},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}
+]
+\addplot+[very thick, mark=*] coordinates {
+(1,0.005675)
+(5,0.005050)
+};
+\end{axis}
+\end{tikzpicture}

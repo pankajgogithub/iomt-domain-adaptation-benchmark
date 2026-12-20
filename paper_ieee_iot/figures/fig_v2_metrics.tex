@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=55mm, grid=major,
+  xlabel={Target calibration fraction (percent)}, ylabel={Mean metric},
+  symbolic x coords={0,0.1,1,5}, xtick=data, ymin=-0.2, ymax=1.05,
+  legend style={font=\scriptsize, at={(0.5,-0.25)}, anchor=north, legend columns=1},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}
+]
+\addplot+[mark=*] coordinates {
+(0,0.311781)
+(0.1,0.928212)
+(1,0.951359)
+(5,0.951415)
+}; \addlegendentry{Macro-F1}
+\addplot+[mark=square*] coordinates {
+(0,0.337072)
+(0.1,0.992742)
+(1,0.995937)
+(5,0.997023)
+}; \addlegendentry{Balanced accuracy}
+\addplot+[mark=triangle*] coordinates {
+(0,-0.116010)
+(0.1,0.865466)
+(1,0.906860)
+(5,0.907121)
+}; \addlegendentry{MCC}
+\end{axis}
+\end{tikzpicture}

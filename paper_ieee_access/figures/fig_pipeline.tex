@@ -1,0 +1,28 @@
+\begin{tikzpicture}[scale=0.78, transform shape,
+  node distance=6mm and 10mm,
+  block/.style={draw, rounded corners, align=center, minimum height=8mm,
+                minimum width=25mm, fill=blue!7},
+  small/.style={draw, rounded corners, align=center, minimum height=8mm,
+                minimum width=30mm, fill=green!8},
+  arrow/.style={-Latex, thick}
+]
+\node[block] (input) {Harmonized 44-feature flow rows};
+\node[block, right=of input] (route) {$R_v$ router\\stable / drifting};
+\node[small, above right=of route] (stable) {Stable encoder\\$h_s$};
+\node[small, below right=of route] (drift) {Drifting encoder\\residual MLP $R_\theta$};
+\node[block, right=20mm of route] (fusion) {Fusion\\$f$};
+\node[block, right=of fusion] (clf) {Classifier\\$g$};
+\node[small, below=of clf] (gate) {Entropy gate\\$\mathbb{1}(H<\gamma)$};
+\node[block, right=of clf] (disc) {Conditional\\domain loss};
+\node[small, below=15mm of fusion] (anchor) {Target-label anchor\\$\mathcal{L}_{anchor}$};
+\draw[arrow] (input) -- (route);
+\draw[arrow] (route) -- (stable);
+\draw[arrow] (route) -- (drift);
+\draw[arrow] (stable) -- (fusion);
+\draw[arrow] (drift) -- (fusion);
+\draw[arrow] (fusion) -- (clf);
+\draw[arrow] (clf) -- (disc);
+\draw[arrow] (clf) -- (gate);
+\draw[arrow] (gate) -| (disc);
+\draw[arrow] (anchor) -- (fusion);
+\end{tikzpicture}

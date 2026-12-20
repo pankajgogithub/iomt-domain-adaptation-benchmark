@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=5pt, width=\linewidth, height=55mm, grid=major,
+  ymin=0.84, ymax=0.98, ylabel={Macro-F1}, xlabel={Model},
+  symbolic x coords={RF,CORAL-RF,MMD,DANN,CDAN,DRIFT-CCRA}, xtick=data, x tick label style={rotate=35,anchor=east,font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=2},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}
+]
+\addplot coordinates {
+(RF,0.944219)
+(CORAL-RF,0.943609)
+(MMD,0.896785)
+(DANN,0.886203)
+(CDAN,0.895125)
+(DRIFT-CCRA,0.949894)
+}; \addlegendentry{1\% target labels}
+\addplot coordinates {
+(RF,0.953872)
+(CORAL-RF,0.951702)
+(MMD,0.898969)
+(DANN,0.892159)
+(CDAN,0.895495)
+(DRIFT-CCRA,0.958923)
+}; \addlegendentry{5\% target labels}
+\end{axis}
+\end{tikzpicture}

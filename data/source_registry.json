@@ -1,0 +1,85 @@
+{
+  "sources": [
+    {
+      "name": "WUSTL-EHMS-2020",
+      "domain": "IoMT",
+      "official_page": "https://www.cs.wustl.edu/~jain/ehms/index.html",
+      "local_status": "downloaded",
+      "local_file": "data/raw/wustl-ehms-2020_with_attacks_categories.csv",
+      "notes": "Real-time healthcare monitoring testbed with network flow and biometric fields; attacks include spoofing and data injection."
+    },
+    {
+      "name": "CICIoT2023",
+      "domain": "generic IoT",
+      "official_page": "https://www.unb.ca/cic/datasets/iotdataset-2023.html",
+      "local_status": "not_downloaded",
+      "notes": "Official page routes to a download form requiring requester information; do not bypass the form."
+    },
+    {
+      "name": "CICIoMT2024",
+      "domain": "IoMT",
+      "official_page": "https://www.unb.ca/cic/datasets/iomt-dataset-2024.html",
+      "mirror_page": "https://www.kaggle.com/datasets/cyberdeeplearning/ciciomt2024",
+      "local_status": "downloaded_from_mirror",
+      "local_directory": "data/raw/CICIoMT2024-Kaggle",
+      "notes": "Kaggle mirror downloaded by the user. Contains Bluetooth PCAPs and WiFi/MQTT train/test CSV and PCAP files; provenance should be documented as a mirror and checked against the official CIC release."
+    },
+    {
+      "name": "Edge-IIoTset",
+      "domain": "IoT/IIoT",
+      "official_page": "https://doi.org/10.1109/ACCESS.2022.3165809",
+      "local_status": "not_downloaded",
+      "notes": "Official access is through IEEE DataPort or an authorized mirror and may require account access."
+    },
+    {
+      "name": "X-IoMT-v1.1",
+      "domain": "IoMT",
+      "official_page": "https://doi.org/10.5281/zenodo.18598934",
+      "local_status": "downloaded",
+      "local_file": "data/downloads/2026/X-IoMT/X-IoMTDataset-v1.1.zip",
+      "bytes": 708314277,
+      "md5": "10bd332eb62253152bab1e1338bba1ed",
+      "notes": "Cross-layer IoMT dataset with original and FGSM/PGD-augmented CSV data."
+    },
+    {
+      "name": "CICIoMT2024-cleaned-derivative",
+      "domain": "IoMT",
+      "official_page": "https://doi.org/10.5281/zenodo.19452870",
+      "local_status": "downloaded",
+      "local_directory": "data/downloads/2026/CICIoMT2024-cleaned",
+      "notes": "Public cleaned derivative and EDA outputs; not the original CICIoMT2024 raw release."
+    },
+    {
+      "name": "UIA-IOT-IDS-v2",
+      "domain": "generic IoT",
+      "official_page": "https://doi.org/10.17632/h23z8f9h3y.2",
+      "local_status": "downloaded",
+      "local_file": "data/downloads/2026/UIA-IOT-IDS-v2/UIA_IOT_IDS_Plus_Training_Scripts.zip",
+      "bytes": 598023893,
+      "md5": "e20d36989e262bb40930cba88045ecb4",
+      "notes": "Archive includes the UIA-IOT-IDS data folders and training scripts."
+    },
+    {
+      "name": "IoT-SFC-v2",
+      "domain": "IoT/IIoT",
+      "official_page": "https://doi.org/10.5281/zenodo.22055639",
+      "local_status": "partial",
+      "local_directory": "data/downloads/2026/IoT-SFC-v2",
+      "notes": "The 899 MB labeled archive was throttled during download; retained partial recovery files."
+    },
+    {
+      "name": "CIC-YNU-IoTMal-2026",
+      "domain": "IoT malware",
+      "official_page": "https://www.unb.ca/cic/datasets/ynu-iot-2026.html",
+      "local_status": "not_downloaded",
+      "notes": "Official download route is registration-gated; no bypass attempted."
+    },
+    {
+      "name": "IoMT-SecAlarmBench-2026",
+      "domain": "IoMT patient-safety signals",
+      "official_page": "https://arxiv.org/abs/2608.26416",
+      "local_status": "not_downloaded",
+      "notes": "Benchmark paper is public, but the linked dataset repository was not available through the verified public URL."
+    }
+  ]
+}

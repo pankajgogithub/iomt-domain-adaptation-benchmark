@@ -1,0 +1,3 @@
+domain,calibration_fraction,metric,comparison,left_model,right_model,n_pairs,mean_difference,ci95_low,ci95_high,left_improved_seeds,wilcoxon_p
+target_test_0.01,0.01,macro_f1,drift_ccra_minus_random_forest,drift_ccra,random_forest,10,0.00567455531816482,0.0035296715893997385,0.008069706259886811,10,0.001953125
+target_test_0.05,0.05,macro_f1,drift_ccra_minus_random_forest,drift_ccra,random_forest,10,0.0050503086125986306,0.003757870072025867,0.006288514706131354,10,0.001953125

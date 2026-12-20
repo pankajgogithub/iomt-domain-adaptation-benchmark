@@ -1,0 +1,3 @@
+test,domain,calibration_fraction,metric,n_seeds,models,statistic,p_value
+friedman,target_test_0.01,0.01,macro_f1,10,"cdan,coral_rf,dann,drift_ccra,mmd,random_forest",44.85714285714286,1.5512091742407126e-08
+friedman,target_test_0.05,0.05,macro_f1,10,"cdan,coral_rf,dann,drift_ccra,mmd,random_forest",43.77142857142857,2.5773427292207182e-08
