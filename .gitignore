@@ -38,3 +38,4 @@ results/*
 
 # Keep compiled manuscript PDFs local; publish LaTeX source instead
 paper_ieee_access/manuscript_ieee_access.pdf
+paper_ieee_access/manuscript_ieee_access.tex
